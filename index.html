@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Louis Foot</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#004170"><link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="Prototype d’application de football avec données fictives. On y parcourt les matchs par championnat, on cherche des résumés vidéo et on consulte des exemples d’actu et de transferts.">
+<style>
+:root{color-scheme:light;--bg:#eef2ef;--card:#fff;--ink:#10201a;--mute:#5d6f67;--line:#dde5e0;--grass:#0b7a4b;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#09120e;--card:#132019;--ink:#eaf3ee;--mute:#93a79d;--line:#23342b;--grass:#48d597;--on:#06130c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#09120e;--card:#132019;--ink:#eaf3ee;--mute:#93a79d;--line:#23342b;--grass:#48d597;--on:#06130c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px 12px 90px}
+h1{margin:0;font-size:28px;letter-spacing:-.03em}h2{font-size:14px;margin:0;padding:12px 14px;border-bottom:1px solid var(--line)}
+p.n{color:var(--mute);margin:2px 0 12px;font-size:13px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+button,a.v{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;white-space:nowrap;text-decoration:none}
+button[aria-pressed=true]{background:var(--grass);color:var(--on);border-color:var(--grass)}
+section{background:var(--card);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.m{display:grid;grid-template-columns:1fr 52px 1fr;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.m span:first-child{text-align:right}.m b{text-align:center;font-variant-numeric:tabular-nums}
+.m a{grid-column:1/-1;justify-self:center;font-size:12px;color:var(--grass);padding:3px 12px}
+article{padding:12px 14px;border-bottom:1px solid var(--line)}article small{display:block;color:var(--mute)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:8px;background:var(--card);border-top:1px solid var(--line);padding:10px 8px calc(10px + env(safe-area-inset-bottom,0px))}
+header{display:flex;gap:12px;align-items:center;background:linear-gradient(120deg,#004170 65%,#da291c 65% 72%,#004170 72%);color:#fff;border-radius:18px;padding:16px;margin-bottom:8px}header small{display:block;opacity:.85}
+h2{background:var(--h);color:#fff}
+.m svg{vertical-align:middle;margin:0 4px}
+article svg{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:8px}
+</style></head><body>
+<main><header><svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Logo Louis Foot"><rect width="56" height="56" rx="16" fill="#004170"/><circle cx="28" cy="28" r="19" fill="#da291c" stroke="#fff" stroke-width="3"/><path d="M28 19l9 6-3 10H22l-3-10z" fill="#fff"/></svg><div><h1>Louis Foot</h1><small>Tout le foot, en couleurs</small></div></header><p class="n">Prototype : scores, actu et transferts sont fictifs. Le calendrier PSG est réel, relevé le 22 décembre 2026.</p><div class="chips" id="c"></div><div id="v"></div></main>
+<nav id="n"></nav>
+<script>
+const H=n=>[...n].reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360;
+const B=n=>`<svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><path d="M1 2h22v15q-2 7-11 10Q3 24 1 17z" fill="hsl(${H(n)} 70% 38%)"/><text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${n.slice(0,2).toUpperCase()}</text></svg>`;
+const P=h=>`<svg viewBox="0 0 300 100" aria-hidden="true"><rect width="300" height="100" fill="hsl(${h} 60% 32%)"/><g fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"><path d="M8 8h284v84H8zM150 8v84M8 30h35v40H8M292 30h-35v40h35"/><circle cx="150" cy="50" r="22"/></g><circle cx="195" cy="62" r="10" fill="#fff"/></svg>`;
+const L={"Ligue des champions":["Real Madrid","Inter","Paris SG","Bayern"],"Premier League":["Arsenal","Liverpool","Chelsea","Manchester City"],"Liga":["Real Madrid","Séville","Barcelone","Valence"],"Serie A":["Inter","Naples","Juventus","Roma"],"Bundesliga":["Bayern","Leverkusen","Dortmund","Leipzig"],"Ligue 1":["Paris SG","Lyon","Marseille","Lille"],"Liga Portugal":["Benfica","Braga","Porto","Sporting"],"Eredivisie":["Ajax","Feyenoord","PSV","AZ"],"Brasileirão":["Flamengo","Santos","Palmeiras","Grêmio"],"Saudi Pro League":["Al-Hilal","Al-Ahli","Al-Nassr","Al-Ittihad"],"International":["France","Brésil","Espagne","Argentine"]};
+const S=["2 - 1","0 - 0","3 - 2","1 - 1","1 - 0"];
+let tab="Matchs",f="Tous";
+function draw(){
+ c.hidden=tab!="Matchs";
+ const C=[["dim. 3 janv.","20h45","Ligue 1","Lens - PSG"],["9 ou 10 janv.","heure à confirmer","Coupe de France","Concarneau - PSG"],["sam. 16 janv.","17h15","Ligue 1","Angers - PSG"],["mer. 20 janv.","21h00","Ligue des champions","Côme - PSG"],["sam. 23 janv.","20h45","Ligue 1","PSG - Auxerre"],["mer. 27 janv.","21h00","Ligue des champions","PSG - Galatasaray"],["sam. 30 janv.","17h15","Ligue 1","Monaco - PSG"]];
+ c.innerHTML=["Tous",...Object.keys(L)].map(x=>`<button aria-pressed="${x==f}">${x}</button>`).join("");
+ n.innerHTML=["Matchs","PSG","Actu","Transferts"].map(x=>`<button aria-pressed="${x==tab}">${x}</button>`).join("");
+ if(tab=="PSG")v.innerHTML=`<section><h2 style="--h:#004170">Calendrier du PSG, janvier 2027</h2>`+C.map(m=>`<article style="border-left:4px solid #da291c"><b>${m[3]}</b><small>${m[0]}, ${m[1]}, ${m[2]}</small></article>`).join("")+"</section>";
+ else if(tab=="Matchs")v.innerHTML=Object.entries(L).map(([k,t],i)=>f!="Tous"&&f!=k?"":`<section><h2 style="--h:hsl(${H(k)} 65% 30%)">${k}</h2>`+[0,2].map(j=>`<div class="m"><span>${t[j]} ${B(t[j])}</span><b>${S[(i+j)%5]}</b><span>${B(t[j+1])} ${t[j+1]}</span><a class="v" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(t[j]+" "+t[j+1]+" résumé officiel")}">Chercher un résumé vidéo</a></div>`).join("")+"</section>").join("");
+ else{const d=tab=="Actu"?[["Le leader garde son avance au classement","Championnat"],["Un jeune gardien décisif pour sa première","Match"],["La sélection dévoile son groupe","International"]]:[["Joueur A : du club Nord au club Sud","Officiel, montant non communiqué"],["Joueur B prêté jusqu’à la fin de saison","Officiel"],["Joueur C suivi par deux clubs","Rumeur"]];
+ v.innerHTML=`<section><h2 style="--h:#0b6b45">${tab} (exemples)</h2>`+d.map(a=>`<article>${P(H(a[0]))}${a[0]}<small>${a[1]}</small></article>`).join("")+"</section>"}
+}
+c.onclick=e=>{if(e.target.tagName=="BUTTON"){f=e.target.textContent;draw()}};
+n.onclick=e=>{if(e.target.tagName=="BUTTON"){tab=e.target.textContent;draw();scrollTo(0,0)}};
+draw();
+</script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
